@@ -1,1 +1,13 @@
+cat << 'EOF' > .gitignore
+# Bytecode y caché de Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Entorno virtual
+venv/
+.venv/
+
+# Variables de entorno y secretos
 .env
+EOF
