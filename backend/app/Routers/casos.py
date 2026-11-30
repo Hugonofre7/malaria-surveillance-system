@@ -1,5 +1,6 @@
+cat << 'EOF' > app/routers/casos.py
 from typing import List
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
 from .. import crud, schemas
@@ -37,3 +38,33 @@ def obtener_caso_por_id(caso_id: int, db: Session = Depends(get_db)):
             detail="Caso epidemiológico no encontrado"
         )
     return db_caso
+
+@router.patch("/{caso_id}", response_model=schemas.CasoResponse)
+def actualizar_caso_parcial(caso_id: int, caso_update: schemas.CasoUpdate, db: Session = Depends(get_db)):
+    """Actualizar parcialmente un caso epidemiológico existente por su ID."""
+    db_caso = crud.get_caso(db, caso_id=caso_id)
+    if db_caso is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Caso epidemiológico no encontrado"
+        )
+    if caso_update.folio is not None and caso_update.folio != db_caso.folio:
+        folio_existente = crud.get_caso_by_folio(db, folio=caso_update.folio)
+        if folio_existente:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=f"Ya existe un caso registrado con el folio: {caso_update.folio}"
+            )
+    return crud.update_caso(db=db, caso_id=caso_id, caso_update=caso_update)
+
+@router.delete("/{caso_id}", status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_caso(caso_id: int, db: Session = Depends(get_db)):
+    """Eliminar un caso epidemiológico específico por su ID."""
+    db_caso = crud.delete_caso(db=db, caso_id=caso_id)
+    if db_caso is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Caso epidemiológico no encontrado"
+        )
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+EOF
