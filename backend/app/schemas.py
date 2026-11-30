@@ -1,6 +1,8 @@
+cat << 'EOF' > app/schemas.py
 from datetime import date
 from typing import Optional
 from pydantic import BaseModel, Field
+
 
 class CasoBase(BaseModel):
     folio: str = Field(..., example="GRO-MAL-2026-001")
@@ -18,9 +20,29 @@ class CasoBase(BaseModel):
     longitud: Optional[float] = Field(None, example=-99.8237)
     observaciones: Optional[str] = Field(None, example="Paciente bajo tratamiento supervisado.")
 
+
 class CasoCreate(CasoBase):
     """Esquema utilizado para la creación de un nuevo caso epidemiológico."""
     pass
+
+
+class CasoUpdate(BaseModel):
+    """Esquema para actualización parcial de un caso epidemiológico."""
+    folio: Optional[str] = Field(None, example="GRO-MAL-2026-001")
+    paciente_nombre: Optional[str] = Field(None, example="Juan Pérez Gómez")
+    edad: Optional[int] = Field(None, ge=0, le=120, example=35)
+    sexo: Optional[str] = Field(None, example="Masculino")
+    fecha_sintomas: Optional[date] = None
+    fecha_diagnostico: Optional[date] = None
+    especie_plasmodium: Optional[str] = Field(None, example="Plasmodium vivax")
+    tipo_caso: Optional[str] = Field(None, example="Autóctono")
+    estado_salud: Optional[str] = Field(None, example="En seguimiento")
+    localidad: Optional[str] = Field(None, example="Acapulco de Juárez")
+    municipio: Optional[str] = Field(None, example="Guerrero")
+    latitud: Optional[float] = Field(None, example=16.8531)
+    longitud: Optional[float] = Field(None, example=-99.8237)
+    observaciones: Optional[str] = Field(None, example="Paciente bajo tratamiento supervisado.")
+
 
 class CasoResponse(CasoBase):
     """Esquema de respuesta que incluye el ID generado por la base de datos."""
@@ -28,3 +50,4 @@ class CasoResponse(CasoBase):
 
     class Config:
         from_attributes = True
+EOF
