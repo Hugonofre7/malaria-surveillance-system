@@ -1,4 +1,3 @@
-cat << 'EOF' > app/crud.py
 from sqlalchemy.orm import Session
 from . import models, schemas
 
@@ -42,4 +41,3 @@ def delete_caso(db: Session, caso_id: int):
     db.delete(db_caso)
     db.commit()
     return db_caso
-EOF

@@ -1,4 +1,3 @@
-cat << 'EOF' > app/schemas.py
 from datetime import date
 from typing import Optional
 from pydantic import BaseModel, Field
@@ -50,4 +49,3 @@ class CasoResponse(CasoBase):
 
     class Config:
         from_attributes = True
-EOF

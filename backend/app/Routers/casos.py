@@ -1,4 +1,3 @@
-cat << 'EOF' > app/routers/casos.py
 from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
@@ -67,4 +66,3 @@ def eliminar_caso(caso_id: int, db: Session = Depends(get_db)):
             detail="Caso epidemiológico no encontrado"
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-EOF
