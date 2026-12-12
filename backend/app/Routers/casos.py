@@ -1,5 +1,5 @@
-from typing import List
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
 
 from .. import crud, schemas
@@ -22,9 +22,27 @@ def crear_caso(caso: schemas.CasoCreate, db: Session = Depends(get_db)):
     return crud.create_caso(db=db, caso=caso)
 
 @router.get("/", response_model=List[schemas.CasoResponse])
-def listar_casos(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
-    """Obtener la lista de todos los casos epidemiológicos registrados."""
-    casos = crud.get_casos(db, skip=skip, limit=limit)
+def listar_casos(
+    skip: int = 0,
+    limit: int = 100,
+    municipio: Optional[str] = Query(default=None, description="Filtrar por municipio"),
+    localidad: Optional[str] = Query(default=None, description="Filtrar por localidad"),
+    especie_plasmodium: Optional[str] = Query(default=None, description="Filtrar por especie de Plasmodium"),
+    tipo_caso: Optional[str] = Query(default=None, description="Filtrar por tipo de caso"),
+    estado_salud: Optional[str] = Query(default=None, description="Filtrar por estado de salud"),
+    db: Session = Depends(get_db),
+):
+    """Obtener la lista de casos epidemiológicos registrados con filtros opcionales."""
+    casos = crud.get_casos(
+        db,
+        skip=skip,
+        limit=limit,
+        municipio=municipio,
+        localidad=localidad,
+        especie_plasmodium=especie_plasmodium,
+        tipo_caso=tipo_caso,
+        estado_salud=estado_salud,
+    )
     return casos
 
 @router.get("/{caso_id}", response_model=schemas.CasoResponse)
