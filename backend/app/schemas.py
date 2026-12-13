@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Optional
+from typing import Dict, Optional
 from pydantic import BaseModel, Field
 
 
@@ -15,8 +15,8 @@ class CasoBase(BaseModel):
     estado_salud: str = Field(..., example="Estable")
     localidad: str = Field(..., example="Acapulco de Juárez")
     municipio: str = Field(..., example="Guerrero")
-    latitud: Optional[float] = Field(None, example=16.8531)
-    longitud: Optional[float] = Field(None, example=-99.8237)
+    latitud: Optional[float] = Field(None, ge=-90.0, le=90.0, example=16.8531)
+    longitud: Optional[float] = Field(None, ge=-180.0, le=180.0, example=-99.8237)
     observaciones: Optional[str] = Field(None, example="Paciente bajo tratamiento supervisado.")
 
 
@@ -38,8 +38,8 @@ class CasoUpdate(BaseModel):
     estado_salud: Optional[str] = Field(None, example="En seguimiento")
     localidad: Optional[str] = Field(None, example="Acapulco de Juárez")
     municipio: Optional[str] = Field(None, example="Guerrero")
-    latitud: Optional[float] = Field(None, example=16.8531)
-    longitud: Optional[float] = Field(None, example=-99.8237)
+    latitud: Optional[float] = Field(None, ge=-90.0, le=90.0, example=16.8531)
+    longitud: Optional[float] = Field(None, ge=-180.0, le=180.0, example=-99.8237)
     observaciones: Optional[str] = Field(None, example="Paciente bajo tratamiento supervisado.")
 
 
@@ -49,3 +49,11 @@ class CasoResponse(CasoBase):
 
     class Config:
         from_attributes = True
+
+
+class CasoResumenResponse(BaseModel):
+    """Resumen epidemiológico agregado por dimensiones clave."""
+    total_casos: int
+    por_municipio: Dict[str, int]
+    por_especie_plasmodium: Dict[str, int]
+    por_estado_salud: Dict[str, int]

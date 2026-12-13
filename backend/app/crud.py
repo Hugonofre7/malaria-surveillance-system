@@ -1,4 +1,6 @@
+from datetime import date
 from typing import Optional
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from . import models, schemas
 
@@ -20,6 +22,8 @@ def get_casos(
     especie_plasmodium: Optional[str] = None,
     tipo_caso: Optional[str] = None,
     estado_salud: Optional[str] = None,
+    fecha_inicio: Optional[date] = None,
+    fecha_fin: Optional[date] = None,
 ):
     query = db.query(models.CasoEpidemiologico)
 
@@ -33,8 +37,39 @@ def get_casos(
         query = query.filter(models.CasoEpidemiologico.tipo_caso == tipo_caso)
     if estado_salud:
         query = query.filter(models.CasoEpidemiologico.estado_salud == estado_salud)
+    if fecha_inicio:
+        query = query.filter(models.CasoEpidemiologico.fecha_diagnostico >= fecha_inicio)
+    if fecha_fin:
+        query = query.filter(models.CasoEpidemiologico.fecha_diagnostico <= fecha_fin)
 
     return query.offset(skip).limit(limit).all()
+
+
+def get_casos_resumen(db: Session):
+    total_casos = db.query(func.count(models.CasoEpidemiologico.id)).scalar() or 0
+
+    rows_municipio = (
+        db.query(models.CasoEpidemiologico.municipio, func.count(models.CasoEpidemiologico.id))
+        .group_by(models.CasoEpidemiologico.municipio)
+        .all()
+    )
+    rows_especie = (
+        db.query(models.CasoEpidemiologico.especie_plasmodium, func.count(models.CasoEpidemiologico.id))
+        .group_by(models.CasoEpidemiologico.especie_plasmodium)
+        .all()
+    )
+    rows_estado = (
+        db.query(models.CasoEpidemiologico.estado_salud, func.count(models.CasoEpidemiologico.id))
+        .group_by(models.CasoEpidemiologico.estado_salud)
+        .all()
+    )
+
+    return {
+        "total_casos": total_casos,
+        "por_municipio": {k or "Sin especificar": v for k, v in rows_municipio},
+        "por_especie_plasmodium": {k or "Sin especificar": v for k, v in rows_especie},
+        "por_estado_salud": {k or "Sin especificar": v for k, v in rows_estado},
+    }
 
 
 def create_caso(db: Session, caso: schemas.CasoCreate):
