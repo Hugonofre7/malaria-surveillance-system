@@ -1,3 +1,4 @@
+from datetime import date
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy.orm import Session
@@ -30,6 +31,8 @@ def listar_casos(
     especie_plasmodium: Optional[str] = Query(default=None, description="Filtrar por especie de Plasmodium"),
     tipo_caso: Optional[str] = Query(default=None, description="Filtrar por tipo de caso"),
     estado_salud: Optional[str] = Query(default=None, description="Filtrar por estado de salud"),
+    fecha_inicio: Optional[date] = Query(default=None, description="Fecha de diagnóstico inicial (YYYY-MM-DD)"),
+    fecha_fin: Optional[date] = Query(default=None, description="Fecha de diagnóstico final (YYYY-MM-DD)"),
     db: Session = Depends(get_db),
 ):
     """Obtener la lista de casos epidemiológicos registrados con filtros opcionales."""
@@ -42,8 +45,15 @@ def listar_casos(
         especie_plasmodium=especie_plasmodium,
         tipo_caso=tipo_caso,
         estado_salud=estado_salud,
+        fecha_inicio=fecha_inicio,
+        fecha_fin=fecha_fin,
     )
     return casos
+
+@router.get("/resumen", response_model=schemas.CasoResumenResponse)
+def obtener_resumen_casos(db: Session = Depends(get_db)):
+    """Obtener métricas agregadas de casos por municipio, especie y estado de salud."""
+    return crud.get_casos_resumen(db=db)
 
 @router.get("/{caso_id}", response_model=schemas.CasoResponse)
 def obtener_caso_por_id(caso_id: int, db: Session = Depends(get_db)):
