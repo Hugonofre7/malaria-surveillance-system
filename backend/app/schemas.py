@@ -57,3 +57,8 @@ class CasoResumenResponse(BaseModel):
     por_municipio: Dict[str, int]
     por_especie_plasmodium: Dict[str, int]
     por_estado_salud: Dict[str, int]
+
+
+class CasoCercanoResponse(CasoResponse):
+    """Caso epidemiológico acompañado de su distancia respecto a un punto de referencia."""
+    distancia_km: float

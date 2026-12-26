@@ -50,6 +50,32 @@ def listar_casos(
     )
     return casos
 
+@router.get("/cercanos", response_model=List[schemas.CasoCercanoResponse])
+def listar_casos_cercanos(
+    latitud: float = Query(..., ge=-90.0, le=90.0, description="Latitud de referencia (WGS84)"),
+    longitud: float = Query(..., ge=-180.0, le=180.0, description="Longitud de referencia (WGS84)"),
+    radio_km: float = Query(default=25.0, gt=0.0, le=500.0, description="Radio de búsqueda en kilómetros"),
+    limit: int = Query(default=100, ge=1, le=500, description="Límite máximo de casos a evaluar"),
+    db: Session = Depends(get_db),
+):
+    """Obtener casos epidemiológicos dentro de un radio (Haversine), ordenados por cercanía."""
+    from ..services.geo import filtrar_casos_por_radio
+
+    casos = crud.get_casos(db, skip=0, limit=limit)
+    pares = filtrar_casos_por_radio(
+        casos=casos,
+        latitud=latitud,
+        longitud=longitud,
+        radio_km=radio_km,
+    )
+    respuesta = []
+    for caso, distancia_km in pares:
+        item = schemas.CasoResponse.model_validate(caso).model_dump()
+        item["distancia_km"] = distancia_km
+        respuesta.append(schemas.CasoCercanoResponse(**item))
+    return respuesta
+
+
 @router.get("/resumen", response_model=schemas.CasoResumenResponse)
 def obtener_resumen_casos(db: Session = Depends(get_db)):
     """Obtener métricas agregadas de casos por municipio, especie y estado de salud."""
